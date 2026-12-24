@@ -2,7 +2,6 @@ import os
 import time
 from math import cos, exp, pi
 
-import cairo
 from kivy.animation import Animation, AnimationTransition
 from kivy.clock import Clock
 from kivy.graphics import Rectangle
@@ -17,10 +16,11 @@ from kivy.properties import (
     StringProperty,
 )
 from kivy.uix.image import Image as KIVYImage
-from PIL import Image
+from PIL import Image, ImageChops
 
 from materialshapes import MaterialShapes
 from materialshapes.morph import Morph
+from materialshapes.raster import get_backend
 from materialshapes.utils import path_from_morph, path_from_rounded_polygon
 
 
@@ -33,6 +33,9 @@ class MaterialShape(KIVYImage):
 
     damping = NumericProperty(0.25)
     stiffness = NumericProperty(6)
+
+    # Draws the shape. Use `get_backend(name)` to choose another one.
+    raster_backend = get_backend()
 
     # internal props
     material_shapes = MaterialShapes()
@@ -71,46 +74,48 @@ class MaterialShape(KIVYImage):
             self.update_texture()
 
     def update_texture(self, *args):
-        w, h = int(self.width), int(self.height)
-        center_x, center_y = w // 2, h // 2
+        w, h = size = int(self.width), int(self.height)
+        shape_size = min(size) - int(self.padding) * 2
 
-        shape_size = min(w, h) - int(self.padding) * 2
+        if shape_size <= 0:
+            return
 
-        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
-        ctx = cairo.Context(surface)
-        ctx.set_source_rgba(*self.bg_color)
-        ctx.paint()
-        ctx.translate(center_x - shape_size // 2, center_y - shape_size // 2)
+        offset = w // 2 - shape_size // 2, h // 2 - shape_size // 2
 
         if os.path.exists(self.image):
-            ctx.set_source(self.get_img_pattern(shape_size))
+            layer = Image.new("RGBA", size)
+            layer.paste(self._get_square_image(shape_size), offset)
         else:
-            # rgba to bgra
-            rgba = list(self.fill_color)
-            bgra = [rgba[2], rgba[1], rgba[0], rgba[3]]
-            ctx.set_source_rgba(*bgra)
+            layer = Image.new("RGBA", size, self._to_rgba(self.fill_color))
 
-        ctx.scale(*[shape_size] * 2)
-        self._get_shape_path(ctx)
-        ctx.fill()
+        mask = self.raster_backend.mask(
+            self._get_shape_path, size, offset, shape_size
+        )
+        layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask))
 
-        buf = surface.get_data()
-        tex = Texture.create(size=self.size, colorfmt="rgba")
-        tex.blit_buffer(bytes(buf), colorfmt="rgba", bufferfmt="ubyte")
+        if self.bg_color[3]:
+            background = Image.new("RGBA", size, self._to_rgba(self.bg_color))
+            background.alpha_composite(layer)
+            layer = background
+
+        tex = Texture.create(size=size, colorfmt="rgba")
+        tex.blit_buffer(layer.tobytes(), colorfmt="rgba", bufferfmt="ubyte")
         tex.flip_vertical()
 
         self.texture = tex
 
+    @staticmethod
+    def _to_rgba(color):
+        return tuple(round(value * 255) for value in color)
+
     _image_cache = {}
 
-    def get_img_pattern(self, shape_size):
-        img_key = f"{self.image}_{shape_size}"
-        if not (pattern := self._image_cache.get(img_key)):
-            im = self._crop_center_square_resize(self.image, shape_size)
-            pattern = self._image_cache[img_key] = cairo.SurfacePattern(
-                self._from_pil(im)
-            )
-        return pattern
+    def _get_square_image(self, size):
+        key = f"{self.image}_{size}"
+        if not (image := self._image_cache.get(key)):
+            image = self._crop_center_square_resize(self.image, size)
+            image = self._image_cache[key] = image.convert("RGBA")
+        return image
 
     _pil_cache = {}
 
@@ -124,17 +129,6 @@ class MaterialShape(KIVYImage):
         y = (img.height - min_dim) // 2
         box = (x, y, x + min_dim, y + min_dim)
         return img.crop(box).resize((new_size, new_size), Image.LANCZOS)
-
-    def _from_pil(
-        self,
-        im: Image.Image,
-        alpha: float = 1.0,
-        format: cairo.Format = cairo.FORMAT_ARGB32,
-    ):
-        if "A" not in im.getbands():
-            im.putalpha(int(alpha * 255))
-        arr = bytearray(im.tobytes("raw", "RGBA"))
-        return cairo.ImageSurface.create_for_data(arr, format, im.width, im.height)
 
     def _get_shape_path(self, ctx):
         if self._current_morph:

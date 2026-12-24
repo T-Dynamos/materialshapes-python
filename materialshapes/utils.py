@@ -1,9 +1,10 @@
 import math
-from typing import Callable, List
-
-import cairo
+from typing import TYPE_CHECKING, Callable, List
 
 from materialshapes.point import Point
+
+if TYPE_CHECKING:
+    import cairo
 
 distance_epsilon = 1e-5
 angle_epsilon = 1e-6
@@ -154,7 +155,7 @@ def binary_search_by(
 
 
 def path_from_cubics(
-    ctx: cairo.Context,
+    ctx: "cairo.Context",
     cubics: list,
     start_angle: int,
     repeat_path: bool,
@@ -218,7 +219,7 @@ def path_from_cubics(
 
 
 def path_from_rounded_polygon(
-    ctx: cairo.Context,
+    ctx: "cairo.Context",
     rounded_polygon,
     start_angle=0,
     repeat_path=False,
@@ -236,7 +237,7 @@ def path_from_rounded_polygon(
 
 
 def path_from_morph(
-    ctx: cairo.Context,
+    ctx: "cairo.Context",
     morph,
     progress,
     start_angle=0,

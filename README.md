@@ -5,7 +5,7 @@
 
 A complete Python port of the official Material Design 3 shape system from Android. It includes rounded polygon generation, shape morphing, and smooth transitions based on Google's original Java source.
 
-Uses pycairo for 2D graphics rendering. Can be used with Python GUI libraries. A Kivy widget is already included.
+Uses ThorVG, Cairo or Pillow for 2D graphics rendering, whichever is installed. Can be used with Python GUI libraries. A Kivy widget is already included.
 
 [Material Design Shape System](https://m3.material.io/styles/shape/overview-principles)
 
@@ -22,6 +22,22 @@ Check them out to understand usage and integration.
 You can easily install it from pip by executing:
 ```console
 pip3 install materialshapes --upgrade
+```
+
+This draws with Pillow. ThorVG and Cairo are faster at large sizes and have smoother edges. To use one of them, install it as an extra:
+```console
+pip3 install "materialshapes[thorvg]" --upgrade
+pip3 install "materialshapes[cairo]" --upgrade
+```
+
+`thorvg-python` has wheels for Windows, macOS and Linux. `pycairo` only has them for Windows, everywhere else it needs the Cairo library. On Android, add `thorvg-python` or `pycairo` to the `requirements` in your `buildozer.spec`.
+
+The best one that is installed is used automatically: ThorVG, then Cairo, then Pillow. You can also choose one:
+```python
+from materialshapes.kivy_widget import MaterialShape
+from materialshapes.raster import get_backend
+
+MaterialShape.raster_backend = get_backend("cairo")
 ```
 
 ## Examples

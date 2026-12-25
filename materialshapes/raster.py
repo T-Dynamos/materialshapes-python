@@ -18,6 +18,10 @@ from PIL import Image, ImageDraw
 
 
 class ThorVG:
+    # A canvas is reused when the same size is drawn again. Only the ones that
+    # were used last are kept, because each of them holds a whole image.
+    MAX_CANVASES = 8
+
     def __init__(self):
         import thorvg_python
 
@@ -34,13 +38,16 @@ class ThorVG:
         shape.translate(*offset)
         shape.set_fill_color(255, 255, 255, 255)
 
-        canvas = self._canvases.get(size)
+        canvas = self._canvases.pop(size, None)
         if canvas is None:
             canvas = self._tvg.SwCanvas(self._engine)
             canvas.set_target(*size)
-            self._canvases[size] = canvas
         else:
             canvas.remove()
+        self._canvases[size] = canvas
+        if len(self._canvases) > self.MAX_CANVASES:
+            oldest = next(iter(self._canvases))
+            self._canvases.pop(oldest).destroy()
 
         canvas.add(shape)
         canvas.update()

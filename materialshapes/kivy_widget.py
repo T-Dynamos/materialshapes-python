@@ -184,8 +184,10 @@ class MaterialShape(KIVYImage):
             self._anim.cancel(self)
             self._anim = None
 
+        # If a morph is still running, continue from the shape it was changing to
+        start = self._morph_to_icon if self._current_morph else self.shape
         self._morph_to_icon = new_icon
-        start_shape = self.material_shapes.all.get(self.shape)
+        start_shape = self.material_shapes.all.get(start)
         end_shape = self.material_shapes.all.get(new_icon)
         self._current_morph = _get_morph(start_shape, end_shape)
 

@@ -1,12 +1,13 @@
 import os
 import time
-from math import cos, exp, pi, radians
+from math import cos, exp, pi
 
 from kivy.animation import Animation, AnimationTransition
 from kivy.clock import Clock
 from kivy.graphics import Rectangle
 from kivy.graphics.texture import Texture
 from kivy.lang import Builder
+from kivy.logger import Logger
 from kivy.metrics import dp
 from kivy.properties import (
     ColorProperty,
@@ -45,6 +46,9 @@ class MaterialShape(KIVYImage):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        Logger.info(
+            f"MaterialShape: Using raster backend {type(self.raster_backend).__name__}"
+        )
         Clock.schedule_once(lambda dt: self.update_texture())
         self.bind(
             **dict.fromkeys(
@@ -93,6 +97,8 @@ class MaterialShape(KIVYImage):
         mask = self.raster_backend.mask(
             self._get_shape_path, size, offset, shape_size
         )
+        if self.angle:
+            mask = mask.rotate(-self.angle, resample=Image.BICUBIC)
         layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask))
 
         if self.bg_color[3]:
@@ -133,11 +139,6 @@ class MaterialShape(KIVYImage):
         return img.crop(box).resize((new_size, new_size), Image.LANCZOS)
 
     def _get_shape_path(self, ctx):
-        if self.angle:
-            ctx.translate(0.5, 0.5)
-            ctx.rotate(radians(self.angle))
-            ctx.translate(-0.5, -0.5)
-
         if self._current_morph:
             path_from_morph(
                 ctx,

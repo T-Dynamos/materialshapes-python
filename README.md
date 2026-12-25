@@ -43,13 +43,25 @@ pip3 install "materialshapes[cairo]" --upgrade
 
 `thorvg-python` has wheels for Windows, macOS and Linux. `pycairo` only has them for Windows, everywhere else it needs the Cairo library. On Android, add `thorvg-python` or `pycairo` to the `requirements` in your `buildozer.spec`.
 
-The best one that is installed is used automatically: ThorVG, then Cairo, then Pillow. You can also choose one:
+The best one that is installed is used automatically: Cairo, then Pillow, then ThorVG. You can also choose one via the `MATERIALSHAPES_BACKEND` environment variable (`cairo`, `pillow`, or `thorvg`), or in Python:
 ```python
 from materialshapes.kivy_widget import MaterialShape
 from materialshapes.raster import get_backend
 
 MaterialShape.raster_backend = get_backend("cairo")
 ```
+
+For ThorVG, thread count defaults to `os.cpu_count()` and can be configured via `MATERIALSHAPES_THORVG_THREADS`.
+
+### Benchmark
+
+Run `python3 -m examples.benchmark` (400×400px, 5s per test):
+
+| Backend | All 35 Shapes | Avg per Shape | Morph FPS | Rotation FPS | Score |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `cairo` | 0.004 s | 0.11 ms | 4776.8 | 249.3 | 13807.1 |
+| `thorvg` | 0.021 s | 0.60 ms | 1272.5 | 181.6 | 3116.8 |
+| `pillow` | 0.031 s | 0.87 ms | 1347.5 | 219.2 | 2713.2 |
 
 ## Examples
 
@@ -73,3 +85,27 @@ python3 -m examples.loading_indicator
 
 
 https://github.com/user-attachments/assets/c52553f1-c4f0-4af1-8360-f72acfd78949
+
+
+File: `kivy_rotation.py` — Real-time shape mask rotation while keeping the inner image upright.
+
+Run using:
+```
+python3 -m examples.kivy_rotation
+```
+
+
+File: `image_gen.py` — Generates transparent PNGs for all shapes in `shapes_png/`.
+
+Run using:
+```
+python3 -m examples.image_gen
+```
+
+
+File: `benchmark.py` — Benchmarks all installed raster backends (`cairo`, `pillow`, `thorvg`).
+
+Run using:
+```
+python3 -m examples.benchmark
+```

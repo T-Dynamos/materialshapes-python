@@ -12,6 +12,8 @@ the `path_from_*` functions of `materialshapes.utils` can draw into it (without
 of the path is `scale` pixels. The result is a Pillow image in "L" mode.
 """
 
+import os
+
 from PIL import Image, ImageDraw
 
 
@@ -21,7 +23,9 @@ class ThorVG:
 
         self._tvg = thorvg_python
         # Raises an `OSError` if the ThorVG library itself is missing.
-        self._engine = thorvg_python.Engine()
+        threads = int(os.environ.get("MATERIALSHAPES_THORVG_THREADS", 0))
+        self._engine = thorvg_python.Engine(threads=threads)
+        self._canvases = {}
 
     def mask(self, draw, size, offset, scale):
         shape = self._tvg.Shape(self._engine)
@@ -30,18 +34,21 @@ class ThorVG:
         shape.translate(*offset)
         shape.set_fill_color(255, 255, 255, 255)
 
-        canvas = self._tvg.SwCanvas(self._engine)
-        canvas.set_target(*size)
+        canvas = self._canvases.get(size)
+        if canvas is None:
+            canvas = self._tvg.SwCanvas(self._engine)
+            canvas.set_target(*size)
+            self._canvases[size] = canvas
+        else:
+            canvas.remove()
+
         canvas.add(shape)
         canvas.update()
         canvas.draw(True)
         canvas.sync()
-        # This is a lot faster than `canvas.get_pillow()`.
-        mask = Image.frombuffer(
+        return Image.frombuffer(
             "RGBA", size, canvas.buffer_arr, "raw", "RGBA", 0, 1
         ).getchannel("A")
-        canvas.destroy()
-        return mask
 
 
 class _ThorVGPath:
@@ -85,7 +92,7 @@ class Cairo:
 class Pillow:
     # Pillow does not smooth the edges of a polygon, so the mask is drawn
     # larger and then reduced.
-    OVERSAMPLING = 4
+    OVERSAMPLING = 2
 
     def mask(self, draw, size, offset, scale):
         # Lines per curve. This keeps the lines closer than 0.2 pixels to the
@@ -111,16 +118,20 @@ class Pillow:
 
 
 class _PillowPath:
+    _weights_cache = {}
+
     def __init__(self, steps):
-        self._weights = [
-            (
-                (1 - t) ** 3,
-                3 * (1 - t) ** 2 * t,
-                3 * (1 - t) * t**2,
-                t**3,
-            )
-            for t in (i / steps for i in range(1, steps + 1))
-        ]
+        if steps not in self._weights_cache:
+            self._weights_cache[steps] = [
+                (
+                    (1 - t) ** 3,
+                    3 * (1 - t) ** 2 * t,
+                    3 * (1 - t) * t**2,
+                    t**3,
+                )
+                for t in (i / steps for i in range(1, steps + 1))
+            ]
+        self._weights = self._weights_cache[steps]
         self.new_path()
 
     def new_path(self):
@@ -154,7 +165,7 @@ class _PillowPath:
 
 
 # The best one is first.
-BACKENDS = {"thorvg": ThorVG, "cairo": Cairo, "pillow": Pillow}
+BACKENDS = {"cairo": Cairo, "pillow": Pillow, "thorvg": ThorVG}
 
 
 def get_backend(name=None):
@@ -162,8 +173,9 @@ def get_backend(name=None):
     Returns the best backend that is installed, or the one with this name:
     "thorvg", "cairo" or "pillow".
     """
+    name = name or os.environ.get("MATERIALSHAPES_BACKEND")
     if name:
-        return BACKENDS[name]()
+        return BACKENDS[name.lower()]()
 
     for backend in BACKENDS.values():
         try:

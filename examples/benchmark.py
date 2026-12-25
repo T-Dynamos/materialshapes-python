@@ -60,7 +60,7 @@ def bench_rotation(backend, shapes, duration=DURATION):
 
 
 def main():
-    shapes = MaterialShapes().all
+    shapes = dict(MaterialShapes().all)  # Builds all shapes before the timing
     results = []
 
     for name in BACKENDS:

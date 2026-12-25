@@ -1,6 +1,6 @@
 [project]
 name = "materialshapes"
-version = "1.1"
+version = "1.2"
 description = "Material shapes in pure python."
 authors = [
   { name="Ansh Dadwal", email="anshdadwal298@gmail.com" }

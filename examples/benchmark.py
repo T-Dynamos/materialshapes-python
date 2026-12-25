@@ -1,4 +1,7 @@
+import argparse
+import re
 import time
+from pathlib import Path
 
 from PIL import Image
 
@@ -59,7 +62,41 @@ def bench_rotation(backend, shapes, duration=DURATION):
     return frames / elapsed
 
 
+def update_readme(results):
+    readme_path = Path("README.md")
+    text = readme_path.read_text()
+
+    rows = [
+        "| Backend | All 35 Shapes | Avg per Shape | Morph FPS | Rotation FPS | Score |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name, total_s, avg_ms, morph_fps, rot_fps, score in results:
+        rows.append(
+            f"| `{name}` | {total_s:.3f} s | {avg_ms:.2f} ms | "
+            f"{morph_fps:.1f} | {rot_fps:.1f} | {score:.1f} |"
+        )
+    table = "\n".join(rows)
+
+    pattern = (
+        r"\| Backend \| All 35 Shapes \| Avg per Shape \| Morph FPS \| Rotation FPS \| Score \|\n"
+        r"\| :--- \| ---: \| ---: \| ---: \| ---: \| ---: \|\n"
+        r"(?:\| .* \|\n?)+"
+    )
+    updated, count = re.subn(pattern, table + "\n", text)
+    if count:
+        readme_path.write_text(updated)
+        print("Updated README.md benchmark table.")
+    else:
+        print("Could not find benchmark table in README.md.")
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Benchmark raster backends.")
+    parser.add_argument(
+        "-r", "--readme", action="store_true", help="Update benchmark table in README.md"
+    )
+    args = parser.parse_args()
+
     shapes = dict(MaterialShapes().all)  # Builds all shapes before the timing
     results = []
 
@@ -83,14 +120,16 @@ def main():
         f"{'Morph FPS':>11} {'Rot FPS':>10} {'Score':>10}"
     )
     print("-" * 74)
-    for name, total_s, avg_ms, morph_fps, rot_fps, score in sorted(
-        results, key=lambda r: r[5], reverse=True
-    ):
+    sorted_results = sorted(results, key=lambda r: r[5], reverse=True)
+    for name, total_s, avg_ms, morph_fps, rot_fps, score in sorted_results:
         print(
             f"{name:<10} {total_s:>10.3f} {avg_ms:>10.2f} "
             f"{morph_fps:>11.1f} {rot_fps:>10.1f} {score:>10.1f}"
         )
     print("=" * 74)
+
+    if args.readme:
+        update_readme(sorted_results)
 
 
 if __name__ == "__main__":

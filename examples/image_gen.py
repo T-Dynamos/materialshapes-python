@@ -22,7 +22,7 @@ for name, shape in material_shapes.all.items():
         scale=size - spacing,
     )
 
-    image = Image.new("RGB", (size, size), "white")
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     image.paste("#402F67", mask=mask)
 
     output_path = f"shapes_png/{name}.png"

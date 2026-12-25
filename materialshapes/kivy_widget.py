@@ -43,12 +43,14 @@ class MaterialShape(KIVYImage):
     progress = NumericProperty(0)
     angle = NumericProperty(0)
     _rectangle = None
+    _logged_backends = set()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        Logger.info(
-            f"MaterialShape: Using raster backend {type(self.raster_backend).__name__}"
-        )
+        backend = type(self.raster_backend).__name__
+        if backend not in self._logged_backends:
+            self._logged_backends.add(backend)
+            Logger.info(f"MaterialShape: Using raster backend {backend}")
         Clock.schedule_once(lambda dt: self.update_texture())
         self.bind(
             **dict.fromkeys(

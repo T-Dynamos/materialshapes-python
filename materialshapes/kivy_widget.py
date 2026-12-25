@@ -1,5 +1,6 @@
 import os
 import time
+from functools import lru_cache
 from math import cos, exp, pi
 
 from kivy.animation import Animation, AnimationTransition
@@ -23,6 +24,12 @@ from materialshapes import MaterialShapes
 from materialshapes.morph import Morph
 from materialshapes.raster import get_backend
 from materialshapes.utils import path_from_morph, path_from_rounded_polygon
+
+
+# Preparing a morph takes longer than drawing a frame, and a loading indicator
+# goes through the same ones again and again. One takes about 16 KB on average.
+MAX_MORPHS = 32
+_get_morph = lru_cache(maxsize=MAX_MORPHS)(Morph)
 
 
 class MaterialShape(KIVYImage):
@@ -180,7 +187,7 @@ class MaterialShape(KIVYImage):
         self._morph_to_icon = new_icon
         start_shape = self.material_shapes.all.get(self.shape)
         end_shape = self.material_shapes.all.get(new_icon)
-        self._current_morph = Morph(start_shape, end_shape)
+        self._current_morph = _get_morph(start_shape, end_shape)
 
         self.progress = 0
 

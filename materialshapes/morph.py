@@ -98,7 +98,7 @@ class Morph:
 
         for c1, c2 in self._morph_match:
             interpolated = Cubic(
-                *[lerp(c1._points[i], c2._points[i], progress) for i in range(8)]
+                *[lerp(p1, p2, progress) for p1, p2 in zip(c1._points, c2._points)]
             )
             if last_cubic:
                 result.append(last_cubic)

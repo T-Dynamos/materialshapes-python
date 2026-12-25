@@ -114,7 +114,7 @@ class LengthMeasurer(Measurer):
         remainder = threshold
         prev = Point(cubic.anchor0_x, cubic.anchor0_y)
 
-        for i in range(self._segments + 1):
+        for i in range(1, self._segments + 1):
             progress = i / self._segments
             point = cubic.point_on_curve(progress)
             segment = (point - prev).get_distance()

@@ -29,7 +29,16 @@ class Cubic:
 
     @property
     def _points(self):
-        return [getattr(self, val) for val in self._vals]
+        return [
+            self.anchor0_x,
+            self.anchor0_y,
+            self.control0_x,
+            self.control0_y,
+            self.control1_x,
+            self.control1_y,
+            self.anchor1_x,
+            self.anchor1_y,
+        ]
 
     @classmethod
     def from_points(

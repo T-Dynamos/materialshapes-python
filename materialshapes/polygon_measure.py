@@ -1,9 +1,9 @@
+import math
 from typing import List, Optional, Tuple
 
 from materialshapes.cubic import Cubic
 from materialshapes.feature_mapping import ProgressableFeature
 from materialshapes.features import CornerFeature, Feature
-from materialshapes.point import Point
 from materialshapes.rounded_polygon import RoundedPolygon
 from materialshapes.utils import distance_epsilon, positive_modulo
 
@@ -112,12 +112,12 @@ class LengthMeasurer(Measurer):
     ) -> Tuple[float, float]:
         total = 0.0
         remainder = threshold
-        prev = Point(cubic.anchor0_x, cubic.anchor0_y)
+        prev_x, prev_y = cubic.anchor0_x, cubic.anchor0_y
 
         for i in range(1, self._segments + 1):
             progress = i / self._segments
-            point = cubic.point_on_curve(progress)
-            segment = (point - prev).get_distance()
+            x, y = cubic._xy_on_curve(progress)
+            segment = math.sqrt((x - prev_x) ** 2 + (y - prev_y) ** 2)
 
             if segment >= remainder:
                 return (
@@ -127,7 +127,7 @@ class LengthMeasurer(Measurer):
 
             remainder -= segment
             total += segment
-            prev = point
+            prev_x, prev_y = x, y
 
         return 1.0, total
 

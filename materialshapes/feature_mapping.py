@@ -1,6 +1,6 @@
 from typing import List, Tuple
 
-from materialshapes.features import CornerFeature, Feature
+from materialshapes.features import Feature
 from materialshapes.float_mapping import (
     DoubleMapper,
     progress_distance,
@@ -52,11 +52,13 @@ def do_mapping(
     features1: List[ProgressableFeature], features2: List[ProgressableFeature]
 ) -> List[Tuple[float, float]]:
     distance_vertex_list = []
+    points2 = [feature_representative_point(f2.feature) for f2 in features2]
 
     for f1 in features1:
-        for f2 in features2:
-            d = feature_dist_squared(f1.feature, f2.feature)
-            if d != float("inf"):
+        p1 = feature_representative_point(f1.feature)
+        for f2, p2 in zip(features2, points2):
+            if f1.feature.convex == f2.feature.convex:
+                d = (p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2
                 distance_vertex_list.append(DistanceVertex(d, f1, f2))
 
     distance_vertex_list.sort(key=lambda d: d.distance)
@@ -117,15 +119,6 @@ class _MappingHelper:
         self.mapping.insert(insertion_index, (f1.progress, f2.progress))
         self._used_f1.add(f1)
         self._used_f2.add(f2)
-
-
-def feature_dist_squared(f1: Feature, f2: Feature) -> float:
-    if isinstance(f1, CornerFeature) and isinstance(f2, CornerFeature):
-        if f1.convex != f2.convex:
-            return float("inf")
-    p1 = feature_representative_point(f1)
-    p2 = feature_representative_point(f2)
-    return (p1 - p2).get_distance_squared()
 
 
 def feature_representative_point(feature: Feature) -> Point:

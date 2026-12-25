@@ -1,5 +1,6 @@
 import math
 from dataclasses import dataclass
+from typing import Tuple
 
 from materialshapes.point import Point, lerp
 from materialshapes.utils import convex, direction_vector, distance, distance_epsilon
@@ -15,17 +16,6 @@ class Cubic:
     control1_y: float
     anchor1_x: float
     anchor1_y: float
-
-    _vals = [
-        "anchor0_x",
-        "anchor0_y",
-        "control0_x",
-        "control0_y",
-        "control1_x",
-        "control1_y",
-        "anchor1_x",
-        "anchor1_y",
-    ]
 
     @property
     def _points(self):
@@ -109,22 +99,24 @@ class Cubic:
         return Cubic(x0, y0, x0, y0, x0, y0, x0, y0)
 
     def point_on_curve(self, t: float) -> Point:
+        return Point(*self._xy_on_curve(t))
+
+    def _xy_on_curve(self, t: float) -> Tuple[float, float]:
         u = 1 - t
-        x = (
-            self.anchor0_x * (u * u * u)
-            + self.control0_x * (3 * t * u * u)
-            + self.control1_x * (3 * t * t * u)
-            + self.anchor1_x * (t * t * t)
+        w0 = u * u * u
+        w1 = 3 * t * u * u
+        w2 = 3 * t * t * u
+        w3 = t * t * t
+        return (
+            self.anchor0_x * w0
+            + self.control0_x * w1
+            + self.control1_x * w2
+            + self.anchor1_x * w3,
+            self.anchor0_y * w0
+            + self.control0_y * w1
+            + self.control1_y * w2
+            + self.anchor1_y * w3,
         )
-
-        y = (
-            self.anchor0_y * (u * u * u)
-            + self.control0_y * (3 * t * u * u)
-            + self.control1_y * (3 * t * t * u)
-            + self.anchor1_y * (t * t * t)
-        )
-
-        return Point(x, y)
 
     def zero_length(self) -> bool:
         return (
@@ -284,10 +276,12 @@ class Cubic:
         return self * (1.0 / x)
 
     def transformed(self, transformer) -> "Cubic":
-        new_cubic = _MutableCubic()
-        [setattr(new_cubic, val, getattr(self, val)) for val in self._vals]
-        new_cubic.transform(transformer)
-        return new_cubic
+        return Cubic(
+            *transformer(self.anchor0_x, self.anchor0_y),
+            *transformer(self.control0_x, self.control0_y),
+            *transformer(self.control1_x, self.control1_y),
+            *transformer(self.anchor1_x, self.anchor1_y),
+        )
 
     def __str__(self) -> str:
         return (
@@ -301,24 +295,3 @@ class Cubic:
         if not isinstance(other, Cubic):
             return False
         return self._points == other._points
-
-
-class _MutableCubic(Cubic):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*[0] * 8)
-
-    def _transform_one_point(self, func, ix: int):
-        pts = self._points
-        result = func(pts[ix], pts[ix + 1])
-        setattr(self, self._vals[ix], result[0])
-        setattr(self, self._vals[ix + 1], result[1])
-
-    def transform(self, func):
-        for _ in range(0, 8, 2):
-            self._transform_one_point(func, _)
-
-    def interpolate(self, c1: Cubic, c2: Cubic, progress: float):
-        c1pt = c1._points
-        c2pt = c2._points
-        for i, val in enumerate(self._vals):
-            setattr(self, val, lerp(c1pt[i], c2pt[i], progress))

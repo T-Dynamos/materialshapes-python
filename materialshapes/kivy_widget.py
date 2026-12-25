@@ -1,6 +1,6 @@
 import os
 import time
-from math import cos, exp, pi
+from math import cos, exp, pi, radians
 
 from kivy.animation import Animation, AnimationTransition
 from kivy.clock import Clock
@@ -40,6 +40,7 @@ class MaterialShape(KIVYImage):
     # internal props
     material_shapes = MaterialShapes()
     progress = NumericProperty(0)
+    angle = NumericProperty(0)
     _rectangle = None
 
     def __init__(self, *args, **kwargs):
@@ -53,6 +54,7 @@ class MaterialShape(KIVYImage):
                     "bg_color",
                     "padding",
                     "progress",
+                    "angle",
                     "image",
                 ],
                 self.update_texture,
@@ -131,6 +133,11 @@ class MaterialShape(KIVYImage):
         return img.crop(box).resize((new_size, new_size), Image.LANCZOS)
 
     def _get_shape_path(self, ctx):
+        if self.angle:
+            ctx.translate(0.5, 0.5)
+            ctx.rotate(radians(self.angle))
+            ctx.translate(-0.5, -0.5)
+
         if self._current_morph:
             path_from_morph(
                 ctx,

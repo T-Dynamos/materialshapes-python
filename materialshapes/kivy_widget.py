@@ -59,13 +59,15 @@ class MaterialShape(KIVYImage):
                     "fill_color",
                     "bg_color",
                     "padding",
-                    "progress",
-                    "angle",
                     "image",
                 ],
                 self.update_texture,
             )
         )
+        # Both can be animated at the same time. This draws the texture only
+        # once per frame then.
+        trigger = Clock.create_trigger(self.update_texture, -1)
+        self.bind(progress=trigger, angle=trigger)
         self.bind(size=self.delayed_texture_update)
         AnimationTransition.spring = self.spring
 

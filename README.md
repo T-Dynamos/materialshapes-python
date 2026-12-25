@@ -9,6 +9,17 @@ Uses ThorVG, Cairo or Pillow for 2D graphics rendering, whichever is installed. 
 
 [Material Design Shape System](https://m3.material.io/styles/shape/overview-principles)
 
+## Shapes
+
+| | | | | |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="shapes_png/arch.png" width="64"><br>`arch` | <img src="shapes_png/arrow.png" width="64"><br>`arrow` | <img src="shapes_png/boom.png" width="64"><br>`boom` | <img src="shapes_png/bun.png" width="64"><br>`bun` | <img src="shapes_png/burst.png" width="64"><br>`burst` |
+| <img src="shapes_png/circle.png" width="64"><br>`circle` | <img src="shapes_png/clamShell.png" width="64"><br>`clamShell` | <img src="shapes_png/clover4Leaf.png" width="64"><br>`clover4Leaf` | <img src="shapes_png/clover8Leaf.png" width="64"><br>`clover8Leaf` | <img src="shapes_png/cookie12Sided.png" width="64"><br>`cookie12Sided` |
+| <img src="shapes_png/cookie4Sided.png" width="64"><br>`cookie4Sided` | <img src="shapes_png/cookie6Sided.png" width="64"><br>`cookie6Sided` | <img src="shapes_png/cookie7Sided.png" width="64"><br>`cookie7Sided` | <img src="shapes_png/cookie9Sided.png" width="64"><br>`cookie9Sided` | <img src="shapes_png/diamond.png" width="64"><br>`diamond` |
+| <img src="shapes_png/fan.png" width="64"><br>`fan` | <img src="shapes_png/flower.png" width="64"><br>`flower` | <img src="shapes_png/gem.png" width="64"><br>`gem` | <img src="shapes_png/ghostish.png" width="64"><br>`ghostish` | <img src="shapes_png/heart.png" width="64"><br>`heart` |
+| <img src="shapes_png/oval.png" width="64"><br>`oval` | <img src="shapes_png/pentagon.png" width="64"><br>`pentagon` | <img src="shapes_png/pill.png" width="64"><br>`pill` | <img src="shapes_png/pixelCircle.png" width="64"><br>`pixelCircle` | <img src="shapes_png/pixelTriangle.png" width="64"><br>`pixelTriangle` |
+| <img src="shapes_png/puffy.png" width="64"><br>`puffy` | <img src="shapes_png/puffyDiamond.png" width="64"><br>`puffyDiamond` | <img src="shapes_png/semiCircle.png" width="64"><br>`semiCircle` | <img src="shapes_png/slanted.png" width="64"><br>`slanted` | <img src="shapes_png/softBoom.png" width="64"><br>`softBoom` |
+| <img src="shapes_png/softBurst.png" width="64"><br>`softBurst` | <img src="shapes_png/square.png" width="64"><br>`square` | <img src="shapes_png/sunny.png" width="64"><br>`sunny` | <img src="shapes_png/triangle.png" width="64"><br>`triangle` | <img src="shapes_png/verySunny.png" width="64"><br>`verySunny` |
 
 ## Docs
 

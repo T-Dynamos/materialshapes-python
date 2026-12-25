@@ -51,7 +51,7 @@ from materialshapes.raster import get_backend
 MaterialShape.raster_backend = get_backend("cairo")
 ```
 
-For ThorVG, thread count defaults to `os.cpu_count()` and can be configured via `MATERIALSHAPES_THORVG_THREADS`.
+ThorVG draws without worker threads by default, because that is faster for a single shape. Set `MATERIALSHAPES_THORVG_THREADS` to use them.
 
 ### Benchmark
 
